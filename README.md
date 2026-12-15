@@ -5,254 +5,106 @@
 - [Statera Library Portal](https://statera-library.github.io/)
 <!-- PAI-SG-LINKS:END -->
 
+# Robot Middleware and ROS 2
+
+## About This Volume
+
+**Robot Middleware and ROS 2** examines the software infrastructure that connects distributed robotic components into a coherent, observable, and maintainable physical system. Modern robots combine embedded controllers, sensor drivers, perception modules, localization, planning, motion control, safety supervision, AI inference, and fleet or mission services. Their integration requires more than exchanging messages: interfaces must define data types, timing, ownership, reliability, security, operational states, and fault responses. Across twelve chapters, this volume introduces the ROS 2 execution model, Data Distribution Service (DDS), node organization, communication patterns, real-time considerations, SROS2 security, lifecycle management, deployment practices, and applications to autonomous mobile robots, Physical AI systems, and legged robots. It places middleware within a layered architecture where modularity and interoperability complement, but do not replace, deterministic low-level control and independently assessed protective functions.
+
+**Chapter 01 — ROS 2 Fundamentals** explains the architectural transition from ROS 1 to ROS 2, including the movement away from dependence on a centralized ROS Master toward DDS-backed distributed discovery. The chapter reviews nodes, topics, services, actions, packages, workspaces, interfaces, client libraries, and the ROS middleware abstraction. It considers why modular robotics software must accommodate many processes, computers, and devices whose availability changes during normal operation. Discovery, namespaces, remapping, parameters, and execution boundaries help teams manage such systems without binding every component to a specific hardware product. The chapter also emphasizes that adoption of ROS 2 does not automatically establish production readiness. Hardware support, end-to-end timing, error recovery, configuration control, software maintenance, and integration testing must still be engineered for the robot and its intended environment.
+
+**Chapter 02 — DDS Middleware** develops the data-centric publish-subscribe foundation beneath much of ROS 2. DDS, standardized by the Object Management Group, defines typed topics, participants, data writers, and data readers that can exchange information through a logically shared global data space rather than a single application-level message broker. The chapter discusses discovery, transport behavior, domain isolation, and the practical implications of DDS Quality of Service (QoS) settings such as reliability, durability, history depth, deadlines, liveliness, and lifespan. QoS policies establish a communication contract between publishers and subscribers and should be selected according to each information stream. A high-rate camera feed, motor status stream, transient map announcement, and safety-relevant status message can require different delivery behaviors. Interoperability, resource consumption, network topology, and vendor-specific middleware behavior require verification on the actual deployment platform.
+
+**Chapter 03 — ROS 2 Node Architecture** explores how to decompose robot functionality into coherent nodes, processes, executors, and reusable components. It discusses node responsibilities, public interfaces, callback execution, composition, dependency management, and approaches to isolating faulty functions. The source manuscript introduces managed Lifecycle Nodes with explicit Unconfigured, Inactive, Active, and Finalized states. This structure can separate construction and configuration from authorized operation, which is especially useful for controllers, sensors, localization modules, and other dependent services. The architecture should also specify how nodes react to missing parameters, incompatible device firmware, interrupted communication, invalid sensor input, or startup in an unexpected state. Good node boundaries reduce coupling while allowing resource-sharing and low-latency communication where justified by measurement.
+
+**Chapter 04 — ROS 2 Communication** examines topics, services, and actions as complementary interaction patterns. Topics support asynchronous publication of typed streams such as camera images, laser scans, inertial measurements, odometry, or motion states. Services provide request-response operations for bounded transactions, while actions represent longer-running tasks that benefit from feedback and cancellation. The chapter considers message and interface definitions, publisher-subscriber decoupling, callback groups, executor scheduling, interface versioning, and communication between processes or computing nodes. Timestamping, frame conventions, and the age of data are critical when sensor observations inform physical commands. Appropriate QoS configuration, queue depth, timeout behavior, and overload policies help prevent a robot from acting on stale information. Communication APIs should express the intent and timing requirements of each exchange, not merely its serialized data structure.
+
+**Chapter 05 — ROS 2 Real-Time** investigates where a distributed middleware framework fits within systems that require predictable execution. ROS 2 offers useful mechanisms for real-time-oriented design, but an ordinary ROS 2 node running on a general-purpose Linux distribution is not inherently hard real-time. The chapter discusses bounded latency, jitter, callback scheduling, memory allocation, executor behavior, operating-system scheduling, middleware overhead, and the effects of network traffic. It distinguishes high-rate, tightly constrained servo and protection loops from more variable workloads such as navigation, perception, logging, or learned policy inference. Where necessary, motor-current and joint-level control can remain on dedicated MCUs or real-time controllers while ROS 2 communicates higher-level commands and state. Performance should be assessed with traceable worst-case measurements under representative loads instead of relying on average callback execution times.
+
+**Chapter 06 — ROS 2 Security** describes the SROS2 framework and its relationship to the underlying DDS Security mechanisms. The chapter addresses identity creation, certificates, trust anchors, authentication, encryption, access-control policies, and management of security artifacts used by distributed robot processes. It explains how participants can be authorized to publish, subscribe, or otherwise interact only through approved communication interfaces. Security design must encompass deployment as well as runtime behavior: keys need secure storage and rotation, policies need lifecycle management, and compromised nodes must not be implicitly trusted because they share a robot network. The chapter considers multi-robot environments, remote maintenance, data confidentiality, command integrity, and the relationship between cyber incidents and physical consequences. DDS Security support and correct configuration must be verified for the selected RMW implementation and production environment.
+
+**Chapter 07 — ROS 2 Lifecycle Management** goes deeper into managed node states and transitions, including configuration, activation, deactivation, cleanup, shutdown, and error processing. In a complex robot, a running process is not proof that the corresponding subsystem is calibrated, connected, or ready to perform its physical function. Lifecycle control allows a supervisor to enforce prerequisites and sequence startup across sensors, localization, navigation, controllers, and dependent AI services. The chapter discusses transition callbacks, state reporting, recovery, configuration changes, and coordination with system-level mission states. A practical design should define what happens if a sensor fails during activation, an actuator becomes unavailable during operation, or a parameter update requires reconfiguration. Lifecycle transitions should be tested as operational events, including interrupted initialization and repeated restart cycles.
+
+**Chapter 08 — ROS 2 Deployment and DevOps** addresses the engineering work needed to turn a development workspace into a reproducible fleet or product release. It examines containerization, ROS distribution and operating-system compatibility, Dockerfile practices, dependency management with package tools, workspace builds, continuous integration, testing, logging, and release configuration. Container images can reduce differences between development machines, test systems, edge computers, and deployed robots, but they do not eliminate hardware-driver dependencies or solve real-time scheduling problems by themselves. The chapter considers target CPU architecture, base-image provenance, version pinning, device permissions, networking, GPU access, update safety, and rollback requirements. Production deployment should preserve compatibility among firmware, robot descriptions, calibration data, ROS packages, middleware settings, and AI runtimes while allowing engineers to reproduce a specific deployed configuration.
+
+**Chapter 09 — ROS 2 for AMR** develops a layered software architecture for autonomous mobile robots. The source manuscript describes hardware-facing components for motors, encoders, brakes, battery systems, LiDAR, cameras, inertial sensors, and protective devices. It introduces robot descriptions and geometric frames, including URDF and tf2 transformations across map, odom, base, and sensor coordinate systems. The chapter considers how ros2_control, localization, obstacle perception, route planning, navigation, diagnostics, and fleet interfaces connect through explicit software boundaries. AMR navigation depends on consistent timestamps, calibrated geometry, correct coordinate conventions, and appropriately configured message reliability. The chapter also emphasizes separation of autonomous navigation decisions from the deterministic drive-controller and independently implemented safety functions. Deployment requires verification under realistic traffic, network loss, localization degradation, and unexpected obstacle conditions.
+
+**Chapter 10 — ROS 2 for Physical AI** examines the integration of learned perception, multimodal reasoning, world models, and robot policies with established robotics interfaces. The manuscript places AI inference in a modular layer connected to sensing, preprocessing, state estimation, decision integration, planning, and physical execution rather than replacing DDS, ROS 2, or deterministic motor control. Cameras, LiDAR, radar, IMU, and joint-state information may require synchronized timestamps, coordinate transformations, normalization, and tensor preparation before reaching a model. Specialized inference nodes can perform semantic understanding, object detection, scene interpretation, prediction, or policy generation. The chapter considers GPU scheduling, data freshness, inference latency, bounded action interfaces, monitoring, and graceful fallback when a model is unavailable or uncertain. Responsible integration requires validation of model outputs against the real machine's physical and safety constraints.
+
+**Chapter 11 — ROS 2 for Legged Robots** studies software coordination for robots whose movement depends on intermittent contacts, balance, joint dynamics, and rapid state estimation. Humanoids and quadrupeds require accurate synchronization among joint encoders, inertial sensors, contact measurements, perception, and control states. The chapter explains why high-frequency torque, position, and current loops often reside on dedicated real-time processors or drive controllers, while ROS 2 supports supervisory coordination, gait planning, mapping, perception, diagnostics, and AI inference. It examines contact-dependent state transitions, time alignment, locomotion state estimation, command freshness, network fault responses, and interactions between motion objectives and whole-body behavior. The middleware architecture must allow new perception and planning capabilities without allowing variable-latency work to destabilize low-level motion. The robot's actual control performance and fault response must be established through hardware testing.
+
+**Chapter 12 — ROS 2 Case Studies** synthesizes the preceding design patterns through representative integration scenarios. The opening case in the source manuscript considers a production-oriented indoor AMR stack based on ROS 2 Humble, with sensing, localization, navigation, drive control, safety supervision, diagnostics, and fleet connectivity organized into managed subsystems. It highlights the value of standardized hardware interfaces, accurate robot models, carefully configured QoS, and explicit startup and failure recovery. Broader case-study methodology can compare different robotics platforms according to compute resources, communication demands, lifecycle requirements, maintenance processes, and operational constraints. A meaningful implementation study should identify the target software version, device configuration, message contracts, execution topology, measured communication behavior, acceptance tests, and known limitations. Illustrative architectures should not be mistaken for evidence that a particular field deployment has achieved certified safety or validated commercial reliability.
+
+Together, the twelve chapters establish a design methodology for distributed robot software: define subsystem boundaries, specify message contracts and timing assumptions, select middleware policies, allocate critical control paths appropriately, supervise lifecycle states, secure communication, and manage reproducible releases. An architecture should document its failure modes and recovery behavior just as carefully as its normal message flow. Practical tests should include delayed or missing sensor data, node restarts, high CPU or network utilization, security configuration errors, broken dependencies, and partial hardware failures. The effectiveness of ROS 2 is determined by how well these system-level responsibilities are integrated and validated, not simply by the number of nodes or packages deployed.
+
+Within the **Statera Library** and **Physical AI Spider Grid (PAI-SG)**, ROS 2 provides a modular interface layer connecting intelligent capabilities to deployed robotic platforms. **Edge AI** supports local perception and execution under robot-specific timing and power constraints; **On-Premise AI** supports simulation, system integration, model development, and engineering validation; **Cloud AI** supports shared knowledge and fleet-scale lifecycle analysis. These are complementary roles. Robot middleware does not by itself guarantee deterministic timing, dependable cybersecurity, safe human interaction, or regulatory compliance. This volume is a technical educational and engineering reference grounded in its chapter manuscripts, not a declaration of certified field performance.
+
+---
+
+## Chapter Directory
+
+- [Chapter 01 — ROS 2 Fundamentals](Chapter_01_ROS2_Fundamentals/)
+- [Chapter 02 — DDS Middleware](Chapter_02_DDS_Middleware/)
+- [Chapter 03 — ROS 2 Node Architecture](Chapter_03_ROS2_Node_Architecture/)
+- [Chapter 04 — ROS 2 Communication](Chapter_04_ROS2_Communication/)
+- [Chapter 05 — ROS 2 Real-Time](Chapter_05_ROS2_Real_Time/)
+- [Chapter 06 — ROS 2 Security](Chapter_06_ROS2_Security/)
+- [Chapter 07 — ROS 2 Lifecycle Management](Chapter_07_ROS2_Lifecycle_Management/)
+- [Chapter 08 — ROS 2 Deployment and DevOps](Chapter_08_ROS2_Deployment_and_DevOps/)
+- [Chapter 09 — ROS 2 for AMR](Chapter_09_ROS2_for_AMR/)
+- [Chapter 10 — ROS 2 for Physical AI](Chapter_10_ROS2_for_Physical_AI/)
+- [Chapter 11 — ROS 2 for Legged Robots](Chapter_11_ROS2_for_Legged_Robots/)
+- [Chapter 12 — ROS 2 Case Studies](Chapter_12_ROS2_Case_Studies/)
+
+---
+
 # Statera Working Group — Physical AI Knowledge Initiative
-
-
 
 ## About This Working Group
 
-The Statera Working Group is an open technical knowledge initiative dedicated to building a systematic body of knowledge around **Physical AI, autonomous robotics, embodied intelligence, robot software, AI infrastructure, and intelligent mobility systems**.
+The **Statera Working Group** is an open technical knowledge initiative dedicated to building systematic engineering knowledge around **Physical AI, autonomous robotics, embodied intelligence, robot software, AI infrastructure, and intelligent mobility systems**.
 
-The repositories maintained under this organization are primarily structured as technical manuscripts, reference architectures, engineering studies, and conceptual books intended to explore the technologies required for the next generation of Physical AI systems.
-
-This initiative is led by **Richard Minsoo Go, Head of AI at Hills Robotics**, with a particular focus on connecting artificial intelligence research with deployable physical systems.
-
-Our objective extends beyond conventional robotics. We are exploring architectures in which robots become intelligent physical agents connected through Edge AI, On-Premise AI, foundation models, world models, simulation environments, data infrastructure, fleet intelligence, and enterprise systems.
+Repositories in the Statera Library are organized as technical manuscripts, conceptual studies, and reference architectures linking foundational knowledge with practical engineering. Coordinated by **Richard Minsoo Go**, the initiative encourages interdisciplinary collaboration, reproducible experimentation, and reliable implementation of intelligent robotic systems.
 
 ---
 
-## Hills Robotics
-
-**Hills Robotics** is a robotics technology company based in the Pangyo technology ecosystem in South Korea.
-
-The company originated from autonomous indoor mobile robotics and has developed technologies for autonomous navigation, intelligent mobile robots, robot management systems, and multi-robot operation.
-
-Our current technology roadmap extends significantly beyond conventional indoor AMRs.
-
-We are developing **high-performance autonomous robotic platforms capable of operating in outdoor and complex real-world environments**, where perception, localization, planning, control, multi-sensor fusion, real-time AI inference, safety, and fleet intelligence must operate as an integrated system.
-
-Hills Robotics is a startup with a compact engineering organization. Rather than attempting to compete through manufacturing scale alone, our strategy is to build highly integrated Physical AI architectures capable of connecting robotics, artificial intelligence, data infrastructure, and real-world business operations.
-
-Official Website:
-
-https://hillslogis.com/
-
----
-
-## Physical AI Spider Grid (PASG)
+## Physical AI Spider Grid (PAI-SG)
 
 ![Physical AI Spider Grid](assets/Spider_Grid.png)
 
-The **Physical AI Spider Grid (PASG)** represents our architectural vision for connecting autonomous machines, Edge AI, On-Premise AI, Cloud AI, mobility platforms, and enterprise intelligence into a unified Physical AI ecosystem.
-
-The architecture is designed around three major intelligence layers.
-
-**Edge AI** provides real-time intelligence directly on autonomous machines. Perception, sensor fusion, localization, mapping, planning, control, safety, and real-time inference are executed as close as possible to the physical system.
-
-**On-Premise AI** provides collective intelligence across robots and operational environments. High-performance GPU computing, data lakes, digital twins, simulation, training, fleet orchestration, robot management systems, and enterprise integration can be consolidated into what we describe as an **Intelligence Cabinet**.
-
-**Cloud AI** extends the architecture toward foundation models, global learning, cross-domain knowledge, large-scale model development, and distributed intelligence.
-
-The objective is not merely to build another generation of mobile robots.
-
-We intend to push **Edge AI and On-Premise AI toward the practical frontier of contemporary artificial intelligence**, while maintaining the deterministic control, reliability, safety, latency, and operational constraints required by real physical systems.
-
-Physical AI becomes substantially more valuable when intelligence is connected to actual business problems. Therefore, PASG is designed to connect autonomous machines with operational workflows, enterprise systems, data infrastructure, fleet management, simulation, optimization, and business decision processes.
-
-The result is an architecture in which AI does not simply analyze the physical world. It can **perceive, understand, decide, coordinate, act, learn, and continuously improve within it.**
-
----
-
-## Beyond Conventional Mobile Robots
-
-The robotic systems currently under development at Hills Robotics should not be understood simply as conventional mobility robots.
-
-Our direction includes **high-performance autonomous outdoor robotic platforms** designed for demanding real-world missions and environments.
-
-These systems combine high-performance onboard computing, multi-modal sensing, autonomous navigation, real-time perception, localization, planning, safety systems, and Edge AI. At the infrastructure level, they can be connected to an Intelligence Cabinet providing On-Premise AI, GPU computing, fleet intelligence, data management, digital twins, simulation, training, and operational orchestration.
-
-This creates a distributed intelligence architecture spanning:
-
-**Physical Robot → Edge AI → Physical AI Spider Grid → Intelligence Cabinet / On-Premise AI → Cloud AI → Enterprise & Business Systems**
-
-Some next-generation outdoor autonomous platforms and related technologies are not yet presented on the current Hills Robotics public website.
-
-For information regarding these systems, please contact us directly.
+The **Physical AI Spider Grid (PAI-SG)** integrates intelligent physical systems with **Edge AI**, **On-Premise AI**, and **Cloud AI**. Edge AI provides local sensing, inference, and physical execution; On-Premise AI supports development, simulation, and system validation; Cloud AI supports collective research knowledge and lifecycle intelligence. ROS 2 and DDS enable modular communication among robotic functions while appropriately designed real-time controllers, cybersecurity controls, and protective systems handle requirements that messaging alone cannot satisfy.
 
 ---
 
 ## Global Collaboration
 
-Hills Robotics is currently participating in multiple projects in Korea and internationally.
-
-We are actively interested in building relationships with organizations that can complement our technology with **global sales networks, distribution channels, system integration capabilities, manufacturing ecosystems, AI infrastructure, robotics technologies, research capabilities, or strategic investment.**
-
-Several technology and business collaborations are already underway. Some partners, projects, system architectures, and commercial programs cannot be publicly disclosed because they are subject to confidentiality and business agreements.
-
-We believe that the emerging Physical AI ecosystem cannot be built by a single company.
-
-It requires a global network connecting robotics companies, AI researchers, semiconductor and computing companies, sensor manufacturers, software developers, universities, system integrators, industrial customers, investors, and global distribution partners.
-
-We have now begun our serious exploration of the **Physical AI frontier**, and we welcome connections with people and organizations who want to build this ecosystem together.
+The Statera Working Group welcomes researchers, robotics engineers, ROS 2 and DDS specialists, AI and control-system developers, universities, and industry organizations interested in technical knowledge exchange and joint research for dependable Physical AI systems.
 
 ---
 
 ## Research, Contribution, and Donation
 
-The repositories of the Statera Working Group are intended to contribute to the broader technical discussion around Physical AI.
-
-Researchers, engineers, developers, companies, universities, and independent contributors interested in these subjects are welcome to connect with us.
-
-If you would like to collaborate on Physical AI or autonomous robotics, participate in research or technology development, discuss international business cooperation, propose technology or platform integration, contribute technical knowledge, or support this GitHub knowledge initiative through sponsorship or donation, please contact us.
+These manuscripts are provided for technical education, research, and engineering collaboration. Research partnerships, constructive technical contributions, sponsorship, and donations that support the initiative are welcome.
 
 ---
 
 ## Contact
 
 **Richard Minsoo Go**  
-Head of AI, Hills Robotics  
 Statera Working Group
 
 **Personal / Research Contact:**  
-gominsoo888@gmail.com
+[gominsoo888@gmail.com](mailto:gominsoo888@gmail.com)
 
-**Hills Robotics / Business Contact:**  
-minsoo.go@hillslogis.com
+**Professional / Business Contact (Hills Robotics):**  
+[minsoo.go@hillslogis.com](mailto:minsoo.go@hillslogis.com)
 
-**Hills Robotics:**  
-https://hillslogis.com/
-
-For inquiries regarding **next-generation outdoor autonomous robotic platforms, Physical AI Spider Grid, Intelligence Cabinet, Edge AI, or On-Premise AI architectures** that are not yet publicly presented on the company website, please contact us directly.
+**LinkedIn:**  
+[Richard Minsoo Go](https://www.linkedin.com/in/ACoAAE9zpOEBysVwMVitPiTSBZFTYakIHHJ9yEo)
 
 ---
 
-**Physical AI Spider Grid (PASG)**  
-*Connecting Physical Intelligence — From Edge to Collective Intelligence — For a Smarter Real World*
-
-**Many Robots · One Intelligence · A Smarter Tomorrow**
-
----
-
-# Statera Working Group — Physical AI 지식 프로젝트
-
-
-
-## 워킹 그룹 소개
-
-Statera Working Group은 **피지컬 AI(Physical AI), 자율주행 로보틱스(Autonomous Robotics), 체화 지능(Embodied Intelligence), 로봇 소프트웨어(Robot Software), AI 인프라(AI Infrastructure), 지능형 모빌리티(Intelligent Mobility)**에 관한 체계적인 기술 지식 체계를 구축하기 위한 오픈 기술 지식 프로젝트입니다.
-
-이 GitHub Organization의 저장소들은 차세대 Physical AI 시스템에 필요한 기술을 연구하고 정리하기 위한 기술 원고, 참조 아키텍처(Reference Architecture), 엔지니어링 연구 및 개념서 형태로 구성되고 있습니다.
-
-이 프로젝트는 **Hills Robotics의 Head of AI인 Richard Minsoo Go**가 주도하고 있으며, 인공지능 연구를 실제 물리 시스템에 적용 가능한 기술 구조로 연결하는 것을 중요한 목표로 하고 있습니다.
-
-우리가 연구하는 대상은 기존 로봇 기술에 한정되지 않습니다. 로봇이 엣지 AI(Edge AI), 온프레미스 AI(On-Premise AI), 파운데이션 모델(Foundation Model), 월드 모델(World Model), 시뮬레이션(Simulation), 데이터 인프라(Data Infrastructure), 플릿 인텔리전스(Fleet Intelligence), 기업 시스템(Enterprise System)과 연결된 지능형 물리 에이전트(Intelligent Physical Agent)로 발전하는 구조를 연구하고 있습니다.
-
----
-
-## Hills Robotics
-
-**Hills Robotics**는 대한민국 판교 기술 생태계를 기반으로 활동하는 로보틱스 기술 기업입니다.
-
-회사는 실내 자율주행 모바일 로봇(Autonomous Indoor Mobile Robot)을 기반으로 성장했으며, 자율주행(Autonomous Navigation), 지능형 이동 로봇(Intelligent Mobile Robot), 로봇 관리 시스템(Robot Management System), 다중 로봇 운영(Multi-Robot Operation) 기술을 개발해 왔습니다.
-
-현재 Hills Robotics의 기술 로드맵은 기존 실내 AMR의 범위를 크게 넘어가고 있습니다.
-
-우리는 실외 및 복잡한 실제 환경에서 운용할 수 있는 **고성능 자율주행 로봇 플랫폼(High-Performance Autonomous Robotic Platform)**을 개발하고 있습니다. 이러한 시스템에서는 인지(Perception), 위치추정(Localization), 경로계획(Planning), 제어(Control), 다중 센서 융합(Multi-Sensor Fusion), 실시간 AI 추론(Real-Time AI Inference), 안전(Safety), 플릿 인텔리전스(Fleet Intelligence)가 하나의 통합 시스템으로 동작해야 합니다.
-
-Hills Robotics는 소규모 엔지니어링 조직을 가진 스타트업입니다. 단순한 제조 규모의 경쟁보다는 로보틱스, 인공지능, 데이터 인프라와 실제 비즈니스 운영을 연결하는 고도화된 Physical AI 아키텍처 구축을 중요한 전략으로 추진하고 있습니다.
-
-회사 홈페이지:
-
-https://hillslogis.com/
-
----
-
-## Physical AI Spider Grid (PASG)
-
-![Physical AI Spider Grid](assets/Spider_Grid.png)
-
-**Physical AI Spider Grid(PASG)**는 자율주행 로봇, Edge AI, On-Premise AI, Cloud AI, 모빌리티 플랫폼과 기업 인텔리전스(Enterprise Intelligence)를 하나의 Physical AI 생태계로 연결하기 위한 우리의 아키텍처 비전입니다.
-
-Edge AI에서는 로봇에 직접 탑재된 컴퓨팅 시스템을 기반으로 인지, 센서 융합, 위치추정, 매핑, 경로계획, 제어, 안전 및 실시간 AI 추론을 수행합니다.
-
-On-Premise AI는 여러 로봇과 운영 환경을 연결하는 집단 지능(Collective Intelligence)을 담당합니다. 고성능 GPU 컴퓨팅, 데이터 레이크(Data Lake), 디지털 트윈(Digital Twin), 시뮬레이션, 학습(Training), 플릿 오케스트레이션(Fleet Orchestration), RMS 및 기업 시스템 연동 기능을 우리가 **Intelligence Cabinet**이라고 부르는 구조에 통합할 수 있습니다.
-
-Cloud AI는 이를 파운데이션 모델(Foundation Model), 글로벌 학습(Global Learning), 도메인 간 지식(Cross-Domain Knowledge), 대규모 모델 개발 및 분산 지능(Distributed Intelligence)의 영역으로 확장합니다.
-
-우리의 목표는 단순히 새로운 이동 로봇을 만드는 것이 아닙니다.
-
-우리는 실제 물리 시스템이 요구하는 결정론적 제어(Deterministic Control), 신뢰성(Reliability), 안전(Safety), 지연시간(Latency) 및 운영 제약을 충족하면서 **Edge AI와 On-Premise AI를 현대 인공지능 기술의 실용적 최전선까지 발전시키는 것**을 목표로 합니다.
-
-또한 Physical AI는 실제 비즈니스 문제와 연결될 때 더 큰 가치를 만들 수 있습니다. PASG는 자율 시스템을 운영 워크플로(Operational Workflow), 기업 시스템, 데이터 인프라, 플릿 관리, 시뮬레이션, 최적화 및 비즈니스 의사결정 과정과 연결하도록 설계되고 있습니다.
-
-궁극적으로 AI가 물리 세계를 단순히 분석하는 것을 넘어 **인지하고(Perceive), 이해하고(Understand), 판단하고(Decide), 협업하고(Coordinate), 행동하고(Act), 학습하며(Learn), 지속적으로 개선하는(Continuously Improve)** 구조를 만드는 것이 목표입니다.
-
----
-
-## 기존 모바일 로봇을 넘어
-
-현재 Hills Robotics가 개발하고 있는 로봇 시스템은 일반적인 이동형 로봇만으로 이해해서는 안 됩니다.
-
-우리의 개발 방향에는 실제 환경의 고난도 임무를 수행하기 위한 **고성능 실외 자율주행 로봇 플랫폼(High-Performance Outdoor Autonomous Robotic Platform)**이 포함되어 있습니다.
-
-이러한 시스템은 고성능 온보드 컴퓨팅(Onboard Computing), 다중 센서(Multi-Modal Sensing), 자율주행, 실시간 인지, 위치추정, 경로계획, 안전 시스템 및 Edge AI를 통합합니다. 인프라 계층에서는 Intelligence Cabinet을 통해 On-Premise AI, GPU 컴퓨팅, 플릿 인텔리전스, 데이터 관리, 디지털 트윈, 시뮬레이션, 학습 및 운영 오케스트레이션과 연결될 수 있습니다.
-
-전체 구조는 다음과 같은 분산 지능(Distributed Intelligence) 아키텍처로 발전합니다.
-
-**Physical Robot → Edge AI → Physical AI Spider Grid → Intelligence Cabinet / On-Premise AI → Cloud AI → Enterprise & Business Systems**
-
-현재 Hills Robotics 공식 홈페이지에는 이러한 차세대 실외 자율주행 플랫폼 및 일부 관련 기술이 아직 공개되어 있지 않습니다.
-
-관련 시스템에 대한 자세한 내용은 별도로 문의해 주시기 바랍니다.
-
----
-
-## 글로벌 협업
-
-Hills Robotics는 현재 한국뿐만 아니라 여러 글로벌 프로젝트를 진행하고 있습니다.
-
-특히 **글로벌 판매망(Global Sales Network), 유통 채널(Distribution Channel), 시스템 통합(System Integration), 제조 생태계(Manufacturing Ecosystem), AI 인프라, 로보틱스 기술, 연구 역량 또는 전략적 투자 역량**을 통해 상호 보완할 수 있는 글로벌 파트너와의 협력을 적극적으로 모색하고 있습니다.
-
-현재도 여러 기술 및 비즈니스 협력이 진행되고 있습니다. 다만 일부 파트너, 프로젝트, 시스템 아키텍처 및 상업 프로그램은 기밀유지 및 비즈니스 계약에 따라 공개할 수 없습니다.
-
-Physical AI 생태계는 한 회사만으로 구축할 수 없다고 생각합니다.
-
-로봇 기업, AI 연구자, 반도체 및 컴퓨팅 기업, 센서 제조사, 소프트웨어 개발자, 대학, 시스템 통합 기업, 산업 고객, 투자자 및 글로벌 유통 파트너가 연결되는 국제적인 네트워크가 필요합니다.
-
-우리는 이제 본격적으로 **Physical AI의 새로운 영역을 개척하기 시작했으며**, 이 생태계를 함께 만들어 갈 세계 각국의 기업과 전문가들의 연결을 환영합니다.
-
----
-
-## 연구·기여·후원
-
-Statera Working Group의 저장소들은 Physical AI에 관한 기술적 논의를 확장하고 지식을 축적하는 것을 목적으로 합니다.
-
-관련 분야의 연구자, 엔지니어, 개발자, 기업, 대학 및 독립 기여자의 참여와 교류를 환영합니다.
-
-Physical AI 및 자율주행 로보틱스 공동개발, 연구 협력, 글로벌 사업 협력, 기술 및 플랫폼 통합, GitHub 기술자료 기여 또는 본 GitHub 지식 프로젝트에 대한 후원 및 Donation에 관심이 있다면 연락해 주시기 바랍니다.
-
----
-
-## Contact
-
-**Richard Minsoo Go**  
-Head of AI, Hills Robotics  
-Statera Working Group
-
-**개인 / 연구 연락처:**  
-gominsoo888@gmail.com
-
-**Hills Robotics / 비즈니스 연락처:**  
-minsoo.go@hillslogis.com
-
-**Hills Robotics:**  
-https://hillslogis.com/
-
-현재 회사 홈페이지에 공개되지 않은 **차세대 실외 자율주행 로봇 플랫폼, Physical AI Spider Grid, Intelligence Cabinet, Edge AI 및 On-Premise AI 아키텍처**와 관련한 문의는 별도로 연락해 주시기 바랍니다.
-
----
-
-**Physical AI Spider Grid (PASG)**  
+**Physical AI Spider Grid (PAI-SG)**  
 *Connecting Physical Intelligence — From Edge to Collective Intelligence — For a Smarter Real World*
 
 **Many Robots · One Intelligence · A Smarter Tomorrow**
